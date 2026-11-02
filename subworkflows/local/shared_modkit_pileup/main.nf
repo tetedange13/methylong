@@ -4,9 +4,9 @@
 ===========================================
  */
 
-include { MODKIT_PILEUP  } from '../../../modules/nf-core/modkit/pileup/main'
-include { SAMTOOLS_FAIDX } from '../../../modules/nf-core/samtools/faidx/main'
-include { PIGZ_COMPRESS  } from '../../../modules/nf-core/pigz/compress/main'
+include { MODKIT_PILEUP    } from '../../../modules/nf-core/modkit/pileup/main'
+include { SAMTOOLS_FAIDX   } from '../../../modules/nf-core/samtools/faidx/main'
+include { TABIX_BGZIPTABIX } from '../../../modules/nf-core/tabix/bgziptabix/main'
 
 /*
 ===========================================
@@ -52,8 +52,8 @@ workflow INDEX_MODKIT_PILEUP {
 
     MODKIT_PILEUP.out.bed.set { pileup_out }
 
-    PIGZ_COMPRESS(MODKIT_PILEUP.out.bed)
-    versions = versions.mix(PIGZ_COMPRESS.out.versions.first())
+    TABIX_BGZIPTABIX(MODKIT_PILEUP.out.bed)
+    versions = versions.mix(TABIX_BGZIPTABIX.out.versions.first())
 
     emit:
     pileup_out
