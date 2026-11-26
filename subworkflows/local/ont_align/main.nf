@@ -9,6 +9,8 @@ include { DORADO_ALIGNER                       } from '../../../modules/local/do
 include { SAMTOOLS_RESET                       } from '../../../modules/local/samtools/reset/main'
 include { MINIMAP2_ALIGN as ONT_MINIMAP2_ALIGN } from '../../../modules/nf-core/minimap2/align/main'
 include { SAMTOOLS_FLAGSTAT                    } from '../../../modules/nf-core/samtools/flagstat/main'
+include { BCFTOOLS_MPILEUP as CALL_IDENTITO    } from '../../../modules/nf-core/bcftools/mpileup/main'
+include { FORMAT_IDENTITO                      } from '../../../modules/local/format_identito/main'
 
 /*
 ===========================================
@@ -90,6 +92,27 @@ workflow ONT_ALIGN {
 
     versions = versions.mix(SAMTOOLS_FLAGSTAT.out.versions.first())
     SAMTOOLS_FLAGSTAT.out.flagstat.set { flagstat_out }
+
+    // IDENTIO-VIGILANCE
+    if (params.identito_bed) {
+        //ENH: Make bcftools/mpileup use 'bcftools -R + BAM index'
+        ch_flagstat_in
+            .map { meta, bam, _bai -> [meta, bam, params.identito_bed, []] }
+            .set { ch_identito_in }
+
+        // WARN: Do not pass FASTA index bellow
+        CALL_IDENTITO(
+            ch_identito_in,
+            ch_mini_in.ref_in.map { meta, ref -> [meta, ref, []] },
+            false,
+        )
+
+        FORMAT_IDENTITO(
+            CALL_IDENTITO.out.queried,
+            params.identito_bed,
+        )
+    }
+
 
     emit:
     ch_pile_in

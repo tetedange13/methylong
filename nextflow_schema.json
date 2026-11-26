@@ -238,6 +238,12 @@
                     "enum": ["pbmm2", "minimap2"],
                     "default": "pbmm2",
                     "description": "Aligner option in PacBio workflow, default is pbmm2, specify minimap2 to switch"
+                },
+                "identito_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Path to BED file with identito SNP to extract.",
+                    "hidden": false
                 }
             },
             "fa_icon": "fas fa-newspaper",
